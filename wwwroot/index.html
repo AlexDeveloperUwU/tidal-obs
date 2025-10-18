@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tidal Widget</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <style>
+        :root {
+            --square-sans-text: "Square Sans Text VF", "Square Sans Text", helvetica, arial, sans-serif;
+            --square-sans-display: "Square Sans Display VF", "Square Sans Display", helvetica, arial, sans-serif;
+            --square-sans-mono: "Square Sans Mono VF", "Square Sans Mono", ui-monospace, menlo, "Courier New", monospace;
+        }
+
+        /* Regular */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Regular.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Regular.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Regular.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Italic */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Italic.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Italic.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Italic.ttf") format("truetype");
+            font-weight: 400;
+            font-style: italic;
+            font-display: swap;
+        }
+
+        /* Medium */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Medium.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Medium.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Medium.ttf") format("truetype");
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Medium Italic */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-MediumItalic.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-MediumItalic.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-MediumItalic.ttf") format("truetype");
+            font-weight: 500;
+            font-style: italic;
+            font-display: swap;
+        }
+
+        /* Semibold */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-SemiBold.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-SemiBold.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-SemiBold.ttf") format("truetype");
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Semibold Italic */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-SemiBoldItalic.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-SemiBoldItalic.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-SemiBoldItalic.ttf") format("truetype");
+            font-weight: 600;
+            font-style: italic;
+            font-display: swap;
+        }
+
+        /* Bold */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Bold.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Bold.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Bold Italic */
+        @font-face {
+            font-family: "Square Sans Text";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-BoldItalic.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-BoldItalic.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-BoldItalic.ttf") format("truetype");
+            font-weight: 700;
+            font-style: italic;
+            font-display: swap;
+        }
+
+        /* Variable Upright */
+        @supports (font-variation-settings: normal) {
+            @font-face {
+                font-family: "Square Sans Text VF";
+                src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-VF.woff2") format("woff2 supports variations"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-VF.woff2") format("woff2-variations");
+                font-weight: 400 700;
+                font-style: normal;
+                font-display: swap;
+            }
+        }
+
+        /* Variable Italic */
+        @supports (font-variation-settings: normal) {
+            @font-face {
+                font-family: "Square Sans Text VF";
+                src: url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Italic-VF.woff2") format("woff2 supports variations"), url("https://square-fonts-production-f.squarecdn.com/square-text/SquareSansText-Italic-VF.woff2") format("woff2-variations");
+                font-weight: 400 700;
+                font-style: italic;
+                font-display: swap;
+            }
+        }
+
+        /* Regular */
+        @font-face {
+            font-family: "Square Sans Mono";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Regular.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Regular.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Regular.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Medium */
+        @font-face {
+            font-family: "Square Sans Mono";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Medium.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Medium.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Medium.ttf") format("truetype");
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Semibold */
+        @font-face {
+            font-family: "Square Sans Mono";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-SemiBold.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-SemiBold.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-SemiBold.ttf") format("truetype");
+            font-weight: 600;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Bold */
+        @font-face {
+            font-family: "Square Sans Mono";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Bold.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Bold.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-Bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Variable */
+        @supports (font-variation-settings: normal) {
+            @font-face {
+                font-family: "Square Sans Mono VF";
+                src: url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-VF.woff2") format("woff2 supports variations"), url("https://square-fonts-production-f.squarecdn.com/square-mono/SquareSansMono-VF.woff2") format("woff2-variations");
+                font-weight: 400 700;
+                font-style: normal;
+                font-display: swap;
+            }
+        }
+
+        /* Regular */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Regular.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Regular.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Regular.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Regular Condensed */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-RegularCondensed.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-RegularCondensed.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-RegularCondensed.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-stretch: 75%;
+            font-display: swap;
+        }
+
+        /* Regular Expanded */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-RegularExpanded.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-RegularExpanded.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-RegularExpanded.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-stretch: 125%;
+            font-display: swap;
+        }
+
+        /* Medium */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Medium.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Medium.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Medium.ttf") format("truetype");
+            font-weight: 500;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Medium Condensed */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-MediumCondensed.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-MediumCondensed.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-MediumCondensed.ttf") format("truetype");
+            font-weight: 500;
+            font-style: normal;
+            font-stretch: 75%;
+            font-display: swap;
+        }
+
+        /* Medium Expanded */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-MediumExpanded.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-MediumExpanded.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-MediumExpanded.ttf") format("truetype");
+            font-weight: 500;
+            font-style: normal;
+            font-stretch: 125%;
+            font-display: swap;
+        }
+
+        /* Bold */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Bold.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Bold.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-Bold.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Bold Condensed */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-BoldCondensed.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-BoldCondensed.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-BoldCondensed.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-stretch: 25%;
+            font-display: swap;
+        }
+
+        /* Bold Expanded */
+        @font-face {
+            font-family: "Square Sans Display";
+            src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-BoldExpanded.woff2") format("woff2"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-BoldExpanded.woff") format("woff"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-BoldExpanded.ttf") format("truetype");
+            font-weight: 700;
+            font-style: normal;
+            font-stretch: 125%;
+            font-display: swap;
+        }
+
+        /* Variable */
+        @supports (font-variation-settings: normal) {
+            @font-face {
+                font-family: "Square Sans Display VF";
+                src: url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-VF.woff2") format("woff2 supports variations"), url("https://square-fonts-production-f.squarecdn.com/square-display/SquareSansDisplay-VF.woff2") format("woff2-variations");
+                font-weight: 400 700;
+                font-stretch: 75% 125%;
+                font-style: normal;
+                font-display: swap;
+            }
+        }
+
+        /* ==================================== */
+        /* ======== WIDGET BASE STYLES ======== */
+        /* ==================================== */
+
+        body {
+            font-family: var(--square-sans-text);
+            background: transparent !important;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .fade-transition {
+            transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1), transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        #albumArt {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity 400ms ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+
+    <div id="widget" class="rounded-xl shadow-lg transition-all duration-500 flex items-center">
+        <div class="flex items-center gap-4 w-full">
+            <div id="artWrapper" class="fade-transition fade-in">
+                <div id="albumArtContainer" class="relative flex-shrink-0 rounded-lg flex items-center justify-center overflow-hidden shadow-md">
+                    <div id="albumArt" class="w-full h-full opacity-0"></div>
+                    <div id="artPlaceholder" class="absolute inset-0 flex items-center justify-center">
+                        <svg id="placeholderIcon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div id="textContainer" class="flex flex-col justify-center flex-1 min-w-0 fade-transition fade-in">
+                <h1 id="songTitle" class="font-semibold truncate tracking-tight">Nothing Playing</h1>
+                <p id="artistName" class="truncate font-light tracking-wide">Get the music started</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sizePresets = {
+            compact: { width: 280, height: 80, artSize: 56, titleSize: 'text-sm', artistSize: 'text-xs', padding: 'p-3', gap: 'gap-3' },
+            small: { width: 320, height: 90, artSize: 64, titleSize: 'text-base', artistSize: 'text-sm', padding: 'p-3', gap: 'gap-3' },
+            medium: { width: 400, height: 110, artSize: 80, titleSize: 'text-lg', artistSize: 'text-base', padding: 'p-4', gap: 'gap-4' },
+            large: { width: 500, height: 130, artSize: 96, titleSize: 'text-xl', artistSize: 'text-lg', padding: 'p-5', gap: 'gap-5' },
+            xlarge: { width: 600, height: 150, artSize: 112, titleSize: 'text-2xl', artistSize: 'text-xl', padding: 'p-6', gap: 'gap-6' }
+        };
+
+        const themes = {
+            dark: {
+                widgetBg: 'bg-black',
+                border: 'border border-neutral-800',
+                title: 'text-white',
+                artist: 'text-neutral-400',
+                placeholder: 'text-neutral-700',
+            },
+            light: {
+                widgetBg: 'bg-white',
+                border: 'border border-neutral-200',
+                title: 'text-neutral-900',
+                artist: 'text-neutral-500',
+                placeholder: 'text-neutral-300',
+            }
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const theme = themes[urlParams.get('theme') || 'dark'];
+
+        const sizeParam = urlParams.get('size') || 'medium';
+        const customWidth = urlParams.get('width');
+        const customHeight = urlParams.get('height');
+
+        let size = sizePresets[sizeParam] || sizePresets.medium;
+
+        if (customWidth && customHeight) {
+            size = {
+                width: parseInt(customWidth),
+                height: parseInt(customHeight),
+                artSize: Math.min(parseInt(customHeight) - 20, 112),
+                titleSize: 'text-base',
+                artistSize: 'text-sm',
+                padding: 'p-4',
+                gap: 'gap-4'
+            };
+        }
+
+        const widget = document.getElementById('widget');
+        const songTitle = document.getElementById('songTitle');
+        const artistName = document.getElementById('artistName');
+        const albumArt = document.getElementById('albumArt');
+        const albumArtContainer = document.getElementById('albumArtContainer');
+        const artPlaceholder = document.getElementById('artPlaceholder');
+        const placeholderIcon = document.getElementById('placeholderIcon');
+        const textContainer = document.getElementById('textContainer');
+        const artWrapper = document.getElementById('artWrapper');
+
+        const FADE_DURATION_MS = 600;
+
+        function applyTheme() {
+            widget.classList.add(theme.widgetBg, ...theme.border.split(' '));
+            songTitle.classList.add(theme.title, size.titleSize);
+            artistName.classList.add(theme.artist, size.artistSize);
+            placeholderIcon.classList.add(theme.placeholder);
+
+            widget.style.width = `${size.width}px`;
+            widget.style.height = `${size.height}px`;
+            widget.classList.add(size.padding);
+            widget.querySelector('.flex').classList.add(size.gap);
+
+            albumArtContainer.style.width = `${size.artSize}px`;
+            albumArtContainer.style.height = `${size.artSize}px`;
+
+            const iconSize = Math.floor(size.artSize * 0.4);
+            placeholderIcon.setAttribute('width', iconSize);
+            placeholderIcon.setAttribute('height', iconSize);
+        }
+
+        function resetUI() {
+            textContainer.classList.remove('fade-in');
+            textContainer.classList.add('fade-out');
+            artWrapper.classList.remove('fade-in');
+            artWrapper.classList.add('fade-out');
+
+            setTimeout(() => {
+                albumArt.style.backgroundImage = 'none';
+                albumArt.style.opacity = '0';
+                artPlaceholder.style.opacity = '1';
+                songTitle.textContent = 'Nothing Playing';
+                artistName.textContent = 'Get the music started';
+
+                textContainer.classList.remove('fade-out');
+                textContainer.classList.add('fade-in');
+                artWrapper.classList.remove('fade-out');
+                artWrapper.classList.add('fade-in');
+            }, FADE_DURATION_MS);
+        }
+
+        let currentMediaId = null;
+
+        function updateFullUI(data) {
+            if (!data) {
+                resetUI();
+                currentMediaId = null;
+                return;
+            }
+
+            const newMediaId = `${data.songTitle}:${data.songArtist}:${data.songThumbnail}`;
+
+            if (currentMediaId === newMediaId) {
+                return;
+            }
+
+            currentMediaId = newMediaId;
+
+            textContainer.classList.remove('fade-in');
+            textContainer.classList.add('fade-out');
+            artWrapper.classList.remove('fade-in');
+            artWrapper.classList.add('fade-out');
+
+            setTimeout(() => {
+                albumArt.style.backgroundImage = 'none';
+                albumArt.style.opacity = '0';
+                artPlaceholder.style.opacity = '1';
+
+                songTitle.textContent = data.songTitle || 'Unknown Track';
+                artistName.textContent = data.songArtist || 'Unknown Artist';
+
+                const hasThumbnail = data.songThumbnail && data.songThumbnail.length > 0;
+
+                if (hasThumbnail) {
+                    const newSrc = `data:image/jpeg;base64,${data.songThumbnail}`;
+
+                    const tempImg = new Image();
+
+                    tempImg.onload = () => {
+                        if (currentMediaId === `${data.songTitle}:${data.songArtist}:${data.songThumbnail}`) {
+                            albumArt.style.backgroundImage = `url('${newSrc}')`;
+                            albumArt.style.opacity = '1';
+                            artPlaceholder.style.opacity = '0';
+                        }
+                    };
+
+                    tempImg.onerror = () => {
+                        if (currentMediaId === `${data.songTitle}:${data.songArtist}:${data.songThumbnail}`) {
+                            albumArt.style.backgroundImage = 'none';
+                            albumArt.style.opacity = '0';
+                            artPlaceholder.style.opacity = '1';
+                        }
+                    };
+
+                    tempImg.src = newSrc;
+                }
+
+                textContainer.classList.remove('fade-out');
+                textContainer.classList.add('fade-in');
+                artWrapper.classList.remove('fade-out');
+                artWrapper.classList.add('fade-in');
+
+            }, FADE_DURATION_MS);
+        }
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("http://localhost:61718/widget")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("UpdateMedia", updateFullUI);
+
+        async function startConnection() {
+            try {
+                await connection.start();
+            } catch (err) {
+                setTimeout(startConnection, 5000);
+            }
+        }
+
+        applyTheme();
+        startConnection();
+    </script>
+</body>
+</html>
