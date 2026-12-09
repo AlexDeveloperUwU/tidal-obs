@@ -1,0 +1,84 @@
+name: Release
+
+# Every commit that lands on main is checked: if the <Version> in
+# TidalWidget.csproj has no matching git tag yet, the app is built and a
+# GitHub Release is published with the matching CHANGELOG.md section.
+# Commits that don't bump the version are skipped.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' TidalWidget.csproj | tr -d '\r' | head -n1)
+          if [ -z "$version" ]; then echo "::error::No <Version> found in TidalWidget.csproj"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
+            echo "Tag v$version already exists - nothing to release."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Extract release notes from CHANGELOG.md
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found=1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no section '## [$version]' - add one before releasing."
+            exit 1
+          fi
+          cat release-notes.md
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.version.outputs.exists == 'false'
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          dotnet publish TidalWidget.csproj -c Release -r win-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+            -o publish
+
+      - name: Package
+        if: steps.version.outputs.exists == 'false'
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          rm -f publish/*.pdb
+          cd publish
+          7z a -tzip "../TidalWidget-v$version-win-x64.zip" .
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          gh release create "v$version" "TidalWidget-v$version-win-x64.zip" \
+            --target "${{ github.sha }}" \
+            --title "v$version" \
+            --notes-file release-notes.md
